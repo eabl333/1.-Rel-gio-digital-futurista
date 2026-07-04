@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Relógio Digital Futurista</title>
+    <style>
+        /* Reset e corpo */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #0a0e1a;
+            font-family: 'Orbitron', 'Segoe UI', system-ui, sans-serif;
+            /* fallback caso a fonte não carregue */
+        }
+
+        /* Importar fonte Orbitron do Google (estilo futurista) */
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+
+        .clock-container {
+            position: relative;
+            padding: 40px 60px;
+            background: rgba(10, 14, 30, 0.7);
+            border-radius: 30px;
+            backdrop-filter: blur(6px);
+            box-shadow:
+                0 0 40px rgba(0, 150, 255, 0.2),
+                inset 0 0 30px rgba(0, 150, 255, 0.05);
+            border: 1px solid rgba(0, 180, 255, 0.15);
+            transition: all 0.3s ease;
+        }
+
+        /* Efeito de brilho pulsante no container */
+        .clock-container::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 32px;
+            padding: 2px;
+            background: conic-gradient(from 0deg, transparent, rgba(0, 200, 255, 0.3), transparent, rgba(100, 0, 255, 0.2), transparent);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            animation: borderGlow 6s linear infinite;
+        }
+
+        @keyframes borderGlow {
+            0% {
+                opacity: 0.3;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0.3;
+            }
+        }
+
+        /* Display principal: horas : minutos : segundos */
+        .time-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-size: 5rem;
+            font-weight: 900;
+            color: #00d4ff;
+            text-shadow:
+                0 0 10px #00a6ff,
+                0 0 20px #0077ff,
+                0 0 40px #0044ff,
+                0 0 80px #0011ff;
+            letter-spacing: 6px;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.2;
+        }
+
+        .time-display .segment {
+            display: inline-block;
+            min-width: 1.2em;
+            text-align: center;
+            background: rgba(0, 150, 255, 0.04);
+            padding: 0 0.1em;
+            border-radius: 12px;
+            backdrop-filter: blur(2px);
+            transition: text-shadow 0.2s;
+        }
+
+        .time-display .colon {
+            color: #66ccff;
+            text-shadow: 0 0 15px #0088ff;
+            animation: blinkPulse 1s step-end infinite;
+            font-weight: 700;
+            margin: 0 -4px;
+        }
+
+        @keyframes blinkPulse {
+            0%,
+            100% {
+                opacity: 1;
+                text-shadow: 0 0 20px #0088ff, 0 0 40px #0044ff;
+            }
+            50% {
+                opacity: 0.2;
+                text-shadow: 0 0 5px #0088ff;
+            }
+        }
+
+        /* Micro animação nos dígitos (ligeiro brilho ao mudar) */
+        .time-display .segment.flash {
+            animation: digitFlash 0.15s ease-out;
+        }
+
+        @keyframes digitFlash {
+            0% {
+                text-shadow: 0 0 30px #00ddff, 0 0 80px #0066ff;
+                transform: scale(1.02);
+            }
+            100% {
+                text-shadow: 0 0 10px #00a6ff, 0 0 20px #0077ff, 0 0 40px #0044ff;
+                transform: scale(1);
+            }
+        }
+
+        /* Informações adicionais: data e dia da semana */
+        .info-panel {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(0, 180, 255, 0.12);
+            color: #8ab4f0;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 400;
+            text-shadow: 0 0 8px rgba(0, 150, 255, 0.2);
+        }
+
+        .info-panel .date-part {
+            display: flex;
+            gap: 20px;
+        }
+
+        .info-panel .date-part span {
+            background: rgba(0, 150, 255, 0.06);
+            padding: 4px 14px;
+            border-radius: 30px;
+            border: 1px solid rgba(0, 180, 255, 0.08);
+            backdrop-filter: blur(2px);
+        }
+
+        .info-panel .seconds-indicator {
+            color: #ff6b9d;
+            text-shadow: 0 0 15px #ff2a75;
+            font-weight: 700;
+        }
+
+        /* Efeito de grade / scanline sutil */
+        .clock-container::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 30px;
+            background: repeating-linear-gradient(0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 200, 255, 0.015) 2px,
+                    rgba(0, 200, 255, 0.015) 4px);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Responsivo */
+        @media (max-width: 700px) {
+            .clock-container {
+                padding: 25px 30px;
+                border-radius: 20px;
+            }
+            .time-display {
+                font-size: 3.2rem;
+                gap: 6px;
+                letter-spacing: 3px;
+            }
+            .info-panel {
+                flex-direction: column;
+                gap: 8px;
+                align-items: center;
+                font-size: 0.75rem;
+            }
+            .info-panel .date-part {
+                gap: 10px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 450px) {
+            .clock-container {
+                padding: 18px 16px;
+            }
+            .time-display {
+                font-size: 2.2rem;
+                gap: 4px;
+                letter-spacing: 1px;
+            }
+            .time-display .colon {
+                margin: 0 -2px;
+            }
+        }
+
+        /* Pequeno ajuste para a fonte carregar rápido */
+        .fallback {
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="clock-container">
+        <div class="time-display" id="timeDisplay">
+            <span class="segment" id="hour1">0</span>
+            <span class="segment" id="hour2">0</span>
+            <span class="colon">:</span>
+            <span class="segment" id="min1">0</span>
+            <span class="segment" id="min2">0</span>
+            <span class="colon">:</span>
+            <span class="segment" id="sec1">0</span>
+            <span class="segment" id="sec2">0</span>
+        </div>
+
+        <div class="info-panel">
+            <div class="date-part">
+                <span id="dayName">Segunda</span>
+                <span id="dayNum">01</span>
+                <span id="monthName">Jan</span>
+                <span id="yearNum">2026</span>
+            </div>
+            <div class="seconds-indicator" id="secondsIndicator">●</div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // Mapeamento dos elementos
+            const hour1 = document.getElementById('hour1');
+            const hour2 = document.getElementById('hour2');
+            const min1 = document.getElementById('min1');
+            const min2 = document.getElementById('min2');
+            const sec1 = document.getElementById('sec1');
+            const sec2 = document.getElementById('sec2');
+
+            const dayName = document.getElementById('dayName');
+            const dayNum = document.getElementById('dayNum');
+            const monthName = document.getElementById('monthName');
+            const yearNum = document.getElementById('yearNum');
+            const secondsIndicator = document.getElementById('secondsIndicator');
+
+            // Array de dias e meses (abreviados)
+            const days = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+            const months = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+
+            // Últimos valores para detectar mudanças e aplicar animação flash
+            let prevSeconds = -1;
+            let prevMinutes = -1;
+            let prevHours = -1;
+
+            // Função para atualizar o relógio
+            function updateClock() {
+                const now = new Date();
+                const h = now.getHours();
+                const m = now.getMinutes();
+                const s = now.getSeconds();
+
+                // Formatar dígitos com dois caracteres
+                const hh = String(h).padStart(2, '0');
+                const mm = String(m).padStart(2, '0');
+                const ss = String(s).padStart(2, '0');
+
+                // Atualizar dígitos (com flash se mudar)
+                updateDigit(hour1, hh[0], prevHours !== h);
+                updateDigit(hour2, hh[1], prevHours !== h);
+                updateDigit(min1, mm[0], prevMinutes !== m);
+                updateDigit(min2, mm[1], prevMinutes !== m);
+                updateDigit(sec1, ss[0], prevSeconds !== s);
+                updateDigit(sec2, ss[1], prevSeconds !== s);
+
+                // Atualizar valores anteriores
+                prevHours = h;
+                prevMinutes = m;
+                prevSeconds = s;
+
+                // Data
+                const day = now.getDate();
+                const month = now.getMonth();
+                const year = now.getFullYear();
+                const weekDay = now.getDay();
+
+                dayName.textContent = days[weekDay];
+                dayNum.textContent = String(day).padStart(2, '0');
+                monthName.textContent = months[month];
+                yearNum.textContent = year;
+
+                // Indicador de segundos (pisca a cada segundo)
+                secondsIndicator.style.opacity = (s % 2 === 0) ? '1' : '0.2';
+            }
+
+            // Função auxiliar para atualizar um dígito com efeito flash
+            function updateDigit(element, newChar, changed) {
+                if (element.textContent !== newChar) {
+                    element.textContent = newChar;
+                    if (changed) {
+                        element.classList.remove('flash');
+                        // Forçar reflow para reiniciar animação
+                        void element.offsetWidth;
+                        element.classList.add('flash');
+                    }
+                }
+            }
+
+            // Atualizar imediatamente
+            updateClock();
+
+            // Atualizar a cada segundo (1000 ms)
+            setInterval(updateClock, 1000);
+
+            // Opcional: sincronizar com o tempo exato no início (pequeno atraso para alinhar)
+            // Isso já é feito com setInterval, mas podemos ajustar para o próximo segundo cheio
+            const now = new Date();
+            const msToNextSecond = 1000 - now.getMilliseconds();
+            setTimeout(() => {
+                updateClock();
+                setInterval(updateClock, 1000);
+            }, msToNextSecond);
+        })();
+    </script>
+</body>
+</html>
